@@ -2,9 +2,11 @@
 
 > **Multi-Table Python Quick-Commerce Analytics (`pandas`, `matplotlib`, `seaborn`) — 10,000 Orders, 100 Dark-Store Hubs, Delivery SLA Recovery & Cold-Chain Returns Triage**
 
-[![Live Control Tower](https://img.shields.io/badge/Streamlit-SLA%20Control%20Tower-FF4B4B?logo=streamlit&logoColor=white)](https://share.streamlit.io/) *(Update with deployed Streamlit Community Cloud URL)*
+[![Live Control Tower](https://img.shields.io/badge/Streamlit-SLA%20Control%20Tower-FF4B4B?logo=streamlit&logoColor=white)](https://zepto-quick-commerce-sales-sla-analytics.streamlit.app)
 [![Notebook](https://img.shields.io/badge/Jupyter-Bug--Fixed%20Pandas%2FSeaborn%20Notebook-F37626?logo=jupyter&logoColor=white)](notebooks/zepto_quick_commerce_eda_fixed.ipynb)
 [![Tests](https://img.shields.io/badge/Pytest-Unit%20Tested-0A9EDC?logo=pytest&logoColor=white)](tests/test_zepto_analytics.py)
+
+> **Live Interactive Dashboard:** [`Zepto Quick-Commerce`](https://zepto-quick-commerce-sales-sla-analytics.streamlit.app)
 
 ## Executive Impact & Contribution Highlights
 
