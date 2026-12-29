@@ -1,0 +1,17 @@
+# Python & Testing
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.venv/
+venv/
+
+# Raw Datasets & PDF Exports (Never Commit)
+data/*.csv
+*.pdf
+*.docx
+
+# OS & Editor
+.env
+.DS_Store
+Thumbs.db
+.vscode/
