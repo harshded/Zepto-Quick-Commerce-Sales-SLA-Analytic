@@ -48,10 +48,49 @@ st.title("Zepto Quick-Commerce: Sales, Dark-Store Capacity & Delivery SLA Analyt
 st.caption("6-Table Relational Analysis (10,000 Orders | 100 Dark-Store Hubs | 1,000 Returns) + Bug-Fixed Pandas/Seaborn Notebook")
 
 k1, k2, k3, k4 = st.columns(4)
-k1.metric("Total Revenue (9 Categories)", f"₹{total_rev / 1e6:.2f}M", "Top 3 = 75.0% Pareto Share")
-k2.metric("Orders & Dark Stores", f"{SLA_VERIFIED_METRICS['total_orders']:,}", f"{SLA_VERIFIED_METRICS['total_hubs']} Zepto Hubs")
-k3.metric("Baseline Delivery SLA", f"{SLA_VERIFIED_METRICS['on_time_pct']}% On-Time", f"{SLA_VERIFIED_METRICS['late_pct']}% Late Breach", delta_color="inverse")
-k4.metric("Total Returns & Refunds", f"{SLA_VERIFIED_METRICS['total_returns']:,}", f"₹{SLA_VERIFIED_METRICS['total_refunds_inr']:,} (Avg ₹479)")
+k1.metric(
+    "Total Revenue (9 Categories)",
+    f"₹{total_rev / 1e6:.2f}M",
+    "Top 3 = 75.0% Pareto Share",
+    help="Total revenue across 10,000 orders; Grocery, Personal Care, and Beverages drive 75% of sales.",
+)
+k2.metric(
+    "Orders & Dark Stores",
+    f"{SLA_VERIFIED_METRICS['total_orders']:,}",
+    f"{SLA_VERIFIED_METRICS['total_hubs']} Zepto Hubs",
+    help="Order volume distributed across 100 neighborhood micro-fulfillment dark stores.",
+)
+k3.metric(
+    "Baseline Delivery SLA",
+    f"{SLA_VERIFIED_METRICS['on_time_pct']}% On-Time",
+    f"{SLA_VERIFIED_METRICS['late_pct']}% Late Breach",
+    delta_color="inverse",
+    help="Share of orders delivered within SLA under uncapped 1–10 km dispatch routes.",
+)
+k4.metric(
+    "Total Returns & Refunds",
+    f"{SLA_VERIFIED_METRICS['total_returns']:,}",
+    f"₹{SLA_VERIFIED_METRICS['total_refunds_inr']:,} (Avg ₹479)",
+    help="Total returned orders and refund leakage, concentrated in perishable Vegetables and Dairy.",
+)
+
+with st.expander("Quick Guide: How to Use This Control Tower & Key Concepts Explained", expanded=False):
+    st.markdown(
+        """
+        **How to navigate this Control Tower:**
+        - **Tab 1 (Category & Weekly Sales):** Inspect the 75% Pareto revenue mix and mid-week Wed/Thu demand peak.
+        - **Tab 2 (Dark-Store Productivity):** Compare top-performing Zepto Hubs and revenue per sq. ft. efficiency.
+        - **Tab 3 (SLA Simulator):** Use the **left sidebar sliders** to cap dispatch radius (`km`), adjust pick-and-pack time, or change rider speed to see how on-time SLA recovers from `20.1%` toward `92%+`.
+        - **Tab 4 (Returns & Code Fixes):** Review cold-chain return rates, top-returned SKUs, and the 4 notebook bugs audited and fixed.
+
+        **Key concepts in plain English:**
+        - **Pareto Concentration:** A few core categories drive the majority of revenue—guiding inventory slotting priorities.
+        - **Delivery SLA & Radius Capping:** Limiting how far each dark store dispatches riders ensures pick-and-pack + travel time fits inside the 10–15 minute delivery promise.
+        - **Cold-Chain Triage:** Isolates high-return perishable categories (Vegetables, Dairy) to target insulated crates and transit sleeves.
+        """
+    )
+
+st.divider()
 
 tab1, tab2, tab3, tab4 = st.tabs(
     [
@@ -63,6 +102,9 @@ tab1, tab2, tab3, tab4 = st.tabs(
 )
 
 with tab1:
+    st.caption(
+        "What this view shows: Ranks product categories by revenue (highlighting the 75% Top-3 Pareto share) and maps day-of-week sales to guide rider staffing."
+    )
     c1, c2 = st.columns(2)
     with c1:
         fig_cat = go.Figure(
@@ -95,6 +137,9 @@ with tab1:
 
 with tab2:
     st.subheader("Top 10 Performing Dark Stores by Revenue (₹)")
+    st.caption(
+        "What this view shows: Benchmarks the highest-grossing Zepto Hubs to identify high-throughput dark stores versus over-stocked hubs."
+    )
     hub_df = pd.DataFrame(TOP_HUBS_REVENUE_VERIFIED)
     fig_hub = go.Figure(
         go.Bar(
@@ -114,12 +159,30 @@ with tab2:
 
 with tab3:
     st.subheader("Delivery SLA Breach Diagnosis & Radius-Capping Simulator")
+    st.caption(
+        "What this view shows: Models how geofencing dark-store dispatch distance (using the sidebar sliders) restores quick-commerce on-time delivery rates."
+    )
     sim = simulate_sla_radius_recovery(radius_km, sla_min, pick_min, speed_kmh)
 
     s1, s2, s3 = st.columns(3)
-    s1.metric("Max Feasible Distance in SLA", f"{sim['max_feasible_distance_km']} km", f"Target {sla_min:.0f} min - {pick_min:.1f} min pick")
-    s2.metric("Projected On-Time SLA", f"{sim['projected_on_time_pct']}%", f"{sim['sla_uplift_pp']:+.1f} pp vs. 20.1% baseline")
-    s3.metric("Projected Late Rate", f"{sim['projected_late_pct']}%", "Down from 79.9% baseline")
+    s1.metric(
+        "Max Feasible Distance in SLA",
+        f"{sim['max_feasible_distance_km']} km",
+        f"Target {sla_min:.0f} min - {pick_min:.1f} min pick",
+        help="Maximum rider travel distance achievable within the SLA window after subtracting dark-store picking & packing time.",
+    )
+    s2.metric(
+        "Projected On-Time SLA",
+        f"{sim['projected_on_time_pct']}%",
+        f"{sim['sla_uplift_pp']:+.1f} pp vs. 20.1% baseline",
+        help="Expected share of orders delivered within the target SLA once dispatch radius is capped at the chosen geofence.",
+    )
+    s3.metric(
+        "Projected Late Rate",
+        f"{sim['projected_late_pct']}%",
+        "Down from 79.9% baseline",
+        help="Remaining percentage of orders expected to breach the SLA under the simulated radius cap and rider speed.",
+    )
 
     fig_sla = go.Figure()
     fig_sla.add_trace(go.Bar(x=["Baseline (10 km Uncapped)", f"Simulated ({radius_km:.1f} km Cap)"], y=[20.1, sim["projected_on_time_pct"]], name="On-Time (%)", marker_color=TEAL))
@@ -129,6 +192,9 @@ with tab3:
     st.warning("Root Cause: Baseline deliveries are uniformly dispatched up to 10 km from dark stores — physically incompatible with 10–15 minute quick-commerce SLAs.")
 
 with tab4:
+    st.caption(
+        "What this view shows: Pinpoints perishable cold-chain return leakage (Vegetables & Dairy), top-returned SKUs, and the 4 reporting bugs fixed in the Jupyter notebook."
+    )
     r_left, r_right = st.columns(2)
     with r_left:
         st.subheader("Return Rate by Category (Cold-Chain Risk)")
